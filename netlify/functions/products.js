@@ -5,6 +5,14 @@ const KEY = "products";
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "cambiar-este-secreto";
 
+const XMAS_CATEGORY = "Menú navideño";
+const XMAS_SEED = [
+  { id: "navidad-pechuga-rellena", name: "Pechuga rellena", category: XMAS_CATEGORY, unit: "kg", price: 39640, description: "Pechugas manjar; pechuga rellena. Cocción de 2hs a 85 grados, salsa de pesto.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Pechuga+rellena", active: true, offer: false },
+  { id: "navidad-baby-ribs", name: "Baby Ribs de cerdo", category: XMAS_CATEGORY, unit: "kg", price: 56240, description: "Cocción 24hs a 65 grados, selladas a 220 grados, laqueadas con barbacoa casera y jugo de cocción.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Baby+Ribs", active: true, offer: false },
+  { id: "navidad-lomo-rosado", name: "Lomo rosado", category: XMAS_CATEGORY, unit: "kg", price: 74760, description: "Lomo Canavesi, cocción de 3hs a 54 grados con romero y manteca, sellado a 45 grados, salsa de reducción de caldo de carne y malbec.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Lomo+rosado", active: true, offer: false },
+  { id: "navidad-pulled-pork", name: "Pulled pork", category: XMAS_CATEGORY, unit: "unidad", price: 0, description: "Completar descripción y precio desde el panel y tildar Visible.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Pulled+pork", active: false, offer: false }
+];
+
 function getProductsStore() {
   // En algunos sitios, Netlify no inyecta la configuración automática de
   // Blobs dentro de la función. Si están cargadas las variables
@@ -53,10 +61,21 @@ exports.handler = async (event) => {
 
   if (event.httpMethod === "GET") {
     let products = await store.get(KEY, { type: "json" });
+    let changed = false;
     if (!products) {
       products = SEED_PRODUCTS;
-      await store.setJSON(KEY, products);
+      changed = true;
     }
+    // El Menú navideño se carga una sola vez; después se edita desde el panel.
+    const seeded = await store.get("xmas-seeded");
+    const needFlag = !seeded;
+    if (needFlag) {
+      const have = new Set(products.map((p) => p.id));
+      XMAS_SEED.forEach((p) => { if (!have.has(p.id)) products.push(p); });
+      changed = true;
+    }
+    if (changed) await store.setJSON(KEY, products);
+    if (needFlag) await store.set("xmas-seeded", "1");
     return json(200, { products });
   }
 
@@ -91,6 +110,10 @@ exports.handler = async (event) => {
 
     await store.setJSON(KEY, products);
     return json(200, { products });
+  }
+
+  return json(405, { error: "Método no permitido" });
+};
   }
 
   return json(405, { error: "Método no permitido" });
