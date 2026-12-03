@@ -2,178 +2,123 @@
 <html lang="es-AR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin · Canavesi Belgrano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Carnicería · Pedidos por WhatsApp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@500;600&family=Work+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/admin.css">
 </head>
-<body class="admin-body">
+<body>
 
-<div id="loginScreen" class="login-screen">
-  <form id="loginForm" class="login-card">
-    <span class="brand-mark large">🥩</span>
-    <h1>Panel de Canavesi Belgrano</h1>
-    <p>Ingresá tu usuario y clave para editar precios y cortes.</p>
-    <label for="username">Usuario</label>
-    <input id="username" name="username" type="text" autocomplete="username" required>
-    <label for="password">Clave</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
-    <button type="button" id="loginBtn" class="whatsapp-btn dark">Ingresar</button>
-    <p id="loginError" class="login-error" hidden>Usuario o clave incorrectos.</p>
-    <a href="/" class="back-link">← Volver al catálogo</a>
-  </form>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">🥩</span>
+      <div class="brand-text">
+        <h1>Canavesi</h1>
+        <p class="brand-tag">La mejor selección de carne vacuna</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="https://www.instagram.com/canavesi.belgrano?stkn=dzdzZ2M5cGY2eXM5" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="12" cy="12" r="4.3" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17.4" cy="6.6" r="1.15" fill="currentColor"/>
+        </svg>
+      </a>
+      <a href="https://maps.app.goo.gl/ZbQYtxNTZw6TeiYt6" target="_blank" rel="noopener" class="social-btn" aria-label="Cómo llegar">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21.5s7-6.6 7-12.15A7 7 0 1 0 5 9.35C5 14.9 12 21.5 12 21.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="12" cy="9.3" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </a>
+      <button id="openCartBtn" class="cart-btn" aria-label="Ver pedido">
+        <span class="cart-btn-label">Tu pedido</span>
+        <span id="cartCount" class="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+  <nav id="categoryNav" class="category-nav" aria-label="Categorías"></nav>
+</header>
+
+<main id="catalog" class="catalog">
+  <p class="loading-msg" id="loadingMsg">Colgando los cortes en el mostrador…</p>
+</main>
+
+<footer class="site-footer">
+  <p>Los precios pueden variar según cotización. El total final se confirma por WhatsApp.</p>
+</footer>
+
+<!-- Carrito lateral -->
+<div id="cartOverlay" class="cart-overlay" hidden></div>
+<aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+  <div class="cart-drawer-header">
+    <h2>Tu pedido</h2>
+    <button id="closeCartBtn" class="icon-btn" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="cartItems" class="cart-items">
+    <p class="cart-empty">Todavía no agregaste ningún corte.</p>
+  </div>
+  <div class="cart-footer">
+    <label for="customerName">Tu nombre</label>
+    <input id="customerName" type="text" placeholder="¿A nombre de quién anotamos el pedido?">
+
+    <label class="fulfillment-label">¿Cómo lo recibís?</label>
+    <div class="fulfillment-row">
+      <label class="radio-option">
+        <input type="radio" name="fulfillment" id="fulfillmentPickup" value="retiro" checked>
+        Retiro en el local
+      </label>
+      <label class="radio-option">
+        <input type="radio" name="fulfillment" id="fulfillmentDelivery" value="delivery">
+        Delivery
+      </label>
+    </div>
+
+    <div id="pickupInfo" class="fulfillment-info">
+      <p>Horario de retiro:<br>Lunes a viernes de 10 a 20hs · Sábados de 10 a 14hs.</p>
+    </div>
+
+    <div id="deliveryInfo" class="fulfillment-info" hidden>
+      <label for="customerAddress">Dirección de entrega</label>
+      <input id="customerAddress" type="text" placeholder="Calle, número, piso/depto, referencia...">
+    </div>
+
+    <label for="couponInput">Cupón de descuento</label>
+    <div class="coupon-row">
+      <input id="couponInput" type="text" placeholder="Ingresá tu código">
+      <button type="button" id="applyCouponBtn" class="coupon-apply-btn">Aplicar</button>
+    </div>
+    <p id="couponMsg" class="coupon-msg" hidden></p>
+
+    <div id="cartTotalsBox" class="cart-totals-box"></div>
+
+    <button id="sendOrderBtn" class="whatsapp-btn" disabled>
+      Enviar pedido por WhatsApp
+    </button>
+    <p class="cart-hint">Te vamos a confirmar el total y la hora de retiro por WhatsApp.</p>
+    <p class="cart-discount">10% de descuento abonando en efectivo y retirando por el local</p>
+  </div>
+</aside>
+
+<div id="promoOverlay" class="promo-overlay" hidden>
+  <div class="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="promo-inner">
+      <button id="promoCloseBtn" class="promo-close" aria-label="Cerrar">✕</button>
+      <p class="promo-kicker">Menú navideño</p>
+      <h2 id="promoTitle" class="promo-title">Menú Sous Vide</h2>
+      <p class="promo-tagline">La cocción del sabor</p>
+      <div id="promoList" class="promo-list"></div>
+      <div class="promo-actions">
+        <button type="button" id="promoViewCartBtn" class="promo-cart-btn">Ver mi pedido</button>
+        <button type="button" id="promoSkipBtn" class="promo-skip-btn">Seguir mirando</button>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div id="adminScreen" class="admin-screen" hidden>
-  <header class="admin-header">
-    <div>
-      <h1>Editar cortes y precios</h1>
-      <p class="brand-tag">Los cambios se ven al instante para todos los clientes.</p>
-    </div>
-    <div class="admin-header-actions">
-      <a href="/" class="back-link">Ver catálogo</a>
-      <button id="logoutBtn" class="icon-btn-text">Salir</button>
-    </div>
-  </header>
-
-  <section class="admin-add">
-    <h2>Agregar un corte nuevo</h2>
-    <form id="addForm" class="product-form">
-      <div class="field">
-        <label for="newName">Nombre</label>
-        <input id="newName" type="text" required placeholder="Ej: Entraña">
-      </div>
-      <div class="field">
-        <label for="newCategory">Categoría</label>
-        <input id="newCategory" type="text" required placeholder="Ej: Vacuno" list="categoryList">
-        <datalist id="categoryList"></datalist>
-      </div>
-      <div class="field">
-        <label for="newPrice">Precio ($)</label>
-        <input id="newPrice" type="number" min="0" step="1" required placeholder="0">
-      </div>
-      <div class="field">
-        <label for="newUnit">Se vende por</label>
-        <select id="newUnit">
-          <option value="kg">Kilo (kg)</option>
-          <option value="unidad">Unidad</option>
-        </select>
-      </div>
-      <div class="field field-wide">
-        <label for="newImage">Foto del corte</label>
-        <div class="image-upload-row">
-          <input id="newImage" type="text" placeholder="Subí una foto o pegá una URL">
-          <label class="upload-btn">
-            Subir foto
-            <input type="file" id="newImageFile" accept="image/*" hidden>
-          </label>
-        </div>
-        <div class="upload-preview" id="newImagePreview" hidden>
-          <img src="" alt="Vista previa">
-          <span class="upload-status"></span>
-        </div>
-      </div>
-      <div class="field field-checkbox">
-        <label><input id="newOffer" type="checkbox"> Marcar como oferta</label>
-      </div>
-      <div class="field field-checkbox">
-        <label><input id="newBulkToggle" type="checkbox"> Tiene descuento por cantidad</label>
-      </div>
-      <div class="field" id="newBulkQtyField" hidden>
-        <label for="newBulkQty">A partir de (kg o unidades)</label>
-        <input id="newBulkQty" type="number" min="0" step="0.1" placeholder="Ej: 2">
-      </div>
-      <div class="field" id="newBulkPriceField" hidden>
-        <label for="newBulkPrice">Precio con descuento ($)</label>
-        <input id="newBulkPrice" type="number" min="0" step="1" placeholder="0">
-      </div>
-      <button type="submit" class="whatsapp-btn dark">Agregar corte</button>
-    </form>
-  </section>
-
-  <section class="admin-list">
-    <h2>Cortes cargados</h2>
-    <div id="productList" class="admin-product-list"></div>
-  </section>
-
-  <section class="admin-add">
-    <h2 id="comboFormTitle">Crear combo / oferta especial</h2>
-    <p class="admin-hint">Armá una oferta con varios productos juntos a un precio fijo (ej: 2kg de milanesa + 1kg de vacío a $X). Para un descuento por cantidad de UN solo corte (ej: "llevando 2kg o más"), usá el tilde "Tiene descuento por cantidad" en ese corte, arriba.</p>
-    <form id="comboForm" class="product-form">
-      <input type="hidden" id="comboEditId" value="">
-      <div class="field field-wide">
-        <label for="comboTitle">Nombre del combo</label>
-        <input id="comboTitle" type="text" required placeholder="Ej: Combo Asador">
-      </div>
-      <div class="field">
-        <label for="comboPrice">Precio total del combo ($)</label>
-        <input id="comboPrice" type="number" min="0" step="1" required placeholder="0">
-      </div>
-      <div class="field field-wide">
-        <label for="comboImage">Foto del combo</label>
-        <div class="image-upload-row">
-          <input id="comboImage" type="text" placeholder="Subí una foto o pegá una URL">
-          <label class="upload-btn">
-            Subir foto
-            <input type="file" id="comboImageFile" accept="image/*" hidden>
-          </label>
-        </div>
-        <div class="upload-preview" id="comboImagePreview" hidden>
-          <img src="" alt="Vista previa">
-          <span class="upload-status"></span>
-        </div>
-      </div>
-      <div class="field field-wide">
-        <label>¿Qué incluye el combo?</label>
-        <div id="comboItemsList" class="combo-items-editor"></div>
-        <button type="button" id="addComboItemBtn" class="add-combo-item-btn">+ Agregar producto al combo</button>
-      </div>
-      <button type="submit" class="whatsapp-btn dark">Crear combo</button>
-      <button type="button" id="cancelComboEditBtn" class="cancel-edit-btn" hidden>Cancelar edición</button>
-    </form>
-  </section>
-
-  <section class="admin-list">
-    <h2>Combos cargados</h2>
-    <div id="comboList" class="admin-product-list"></div>
-  </section>
-
-  <section class="admin-add">
-    <h2>Crear cupón de descuento</h2>
-    <p class="admin-hint">El cliente lo escribe al armar su pedido. Cada código sirve una sola vez: apenas se usa, se borra solo.</p>
-    <form id="couponForm" class="product-form">
-      <div class="field">
-        <label for="couponCode">Código</label>
-        <input id="couponCode" type="text" required placeholder="Ej: BIENVENIDO10" style="text-transform:uppercase;">
-      </div>
-      <div class="field">
-        <label for="couponType">Tipo de beneficio</label>
-        <select id="couponType">
-          <option value="percent">Porcentaje (%)</option>
-          <option value="fixed">Monto fijo ($)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="couponValue" id="couponValueLabel">Valor (%)</label>
-        <input id="couponValue" type="number" min="0" step="1" required placeholder="Ej: 10">
-      </div>
-      <div class="field field-wide">
-        <label for="couponDescription">Descripción (opcional, la ve el cliente)</label>
-        <input id="couponDescription" type="text" placeholder="Ej: Bienvenida primer pedido">
-      </div>
-      <button type="submit" class="whatsapp-btn dark">Crear cupón</button>
-    </form>
-  </section>
-
-  <section class="admin-list">
-    <h2>Cupones activos</h2>
-    <p class="admin-hint">Los que ya se usaron desaparecen solos de esta lista.</p>
-    <div id="couponList" class="admin-product-list"></div>
-  </section>
-</div>
-
-<script src="/js/admin.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>
