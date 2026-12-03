@@ -1,3 +1,5 @@
+const { ADMIN_USER, ADMIN_PASS, ADMIN_SECRET } = process.env;
+
 function json(status, body) {
   return {
     statusCode: status,
@@ -18,7 +20,11 @@ exports.handler = async (event) => {
     return json(400, { error: "JSON inválido" });
   }
 
-  const { username, password } = payload;
+  if (!ADMIN_USER || !ADMIN_PASS || !ADMIN_SECRET) {
+    return json(503, { error: "El acceso de administración no está configurado" });
+  }
+
+  const { username, password } = payload || {};
 
   if (username === ADMIN_USER && password === ADMIN_PASS) {
     return json(200, { token: ADMIN_SECRET });

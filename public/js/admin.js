@@ -204,6 +204,7 @@
             <option value="unidad" ${p.unit === "unidad" ? "selected" : ""}>Unidad</option>
           </select>
           <input type="number" class="f-price" value="${p.price}" min="0" step="1">
+          <input type="text" class="f-desc" value="${escapeAttr(p.description || "")}" placeholder="Descripción (opcional)">
           <div class="row-image-wrap">
             <input type="text" class="f-image" value="${escapeAttr(p.image || "")}" placeholder="URL foto o subí una">
             <label class="row-upload-btn">
@@ -277,6 +278,7 @@
         const product = {
           id,
           name: row.querySelector(".f-name").value.trim(),
+          description: row.querySelector(".f-desc").value.trim(),
           category: row.querySelector(".f-category").value.trim(),
           unit: row.querySelector(".f-unit").value,
           price: Number(row.querySelector(".f-price").value) || 0,
@@ -330,6 +332,7 @@
   addForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("newName").value.trim();
+    const description = document.getElementById("newDescription").value.trim();
     const category = document.getElementById("newCategory").value.trim();
     const price = Number(document.getElementById("newPrice").value) || 0;
     const unit = document.getElementById("newUnit").value;
@@ -343,6 +346,7 @@
 
     const product = {
       id: slugify(name),
+      description,
       name,
       category,
       price,

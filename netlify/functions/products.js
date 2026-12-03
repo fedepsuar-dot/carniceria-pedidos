@@ -5,6 +5,16 @@ const KEY = "products";
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "cambiar-este-secreto";
 
+const XMAS_SEED = [
+  { id: "navidad-vitel-tone", name: "Vitel toné", category: "Menú Navidad", unit: "kg", price: 59780, description: "El mejor peceto Canavesi, salsa toné con anchoas y abundantes alcaparras.", image: "https://placehold.co/500x360/7A2426/F0E6D2?font=roboto&text=Vitel+ton%C3%A9", active: true, offer: false },
+  { id: "navidad-matambre-arrollado", name: "Matambre arrollado", category: "Menú Navidad", unit: "kg", price: 54360, description: "Matambre vacuno Canavesi, ajo, perejil, tomates secos, morrón rojo, zanahoria y huevo duro.", image: "https://placehold.co/500x360/7A2426/F0E6D2?font=roboto&text=Matambre+arrollado", active: true, offer: false },
+  { id: "navidad-lengua-vinagreta", name: "Lengua a la vinagreta", category: "Menú Navidad", unit: "kg", price: 49730, description: "Cocción sous vide, con ajo y laurel, vinagreta súper sabrosa con ajo y perejil.", image: "https://placehold.co/500x360/7A2426/F0E6D2?font=roboto&text=Lengua+a+la+vinagreta", active: true, offer: false },
+  { id: "navidad-pulled-pork", name: "Pulled pork", category: "Menú Navidad", unit: "unidad", price: 66340, description: "Bondiola Canavesi desmenuzada, jugosa con salsa barbacoa casera. Cada unidad es de 1 kg e incluye 12 panes de papa.", image: "https://placehold.co/500x360/7A2426/F0E6D2?font=roboto&text=Pulled+pork", active: true, offer: false },
+  { id: "sousvide-pechuga-rellena", name: "Pechuga rellena", category: "Menú Sous Vide", unit: "kg", price: 39640, description: "Pechugas manjar; pechuga rellena. Cocción de 2hs a 85 grados, salsa de pesto.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Pechuga+rellena", active: true, offer: false },
+  { id: "sousvide-baby-ribs", name: "Baby Ribs de cerdo", category: "Menú Sous Vide", unit: "kg", price: 56240, description: "Cocción 24hs a 65 grados, selladas a 220 grados, laqueadas con barbacoa casera y jugo de cocción.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Baby+Ribs", active: true, offer: false },
+  { id: "sousvide-lomo-rosado", name: "Lomo rosado", category: "Menú Sous Vide", unit: "kg", price: 74760, description: "Lomo Canavesi, cocción de 3hs a 54 grados con romero y manteca, sellado a 45 grados, salsa de reducción de caldo de carne y malbec.", image: "https://placehold.co/500x360/4C6444/F0E6D2?font=roboto&text=Lomo+rosado", active: true, offer: false }
+];
+
 function getProductsStore() {
   // En algunos sitios, Netlify no inyecta la configuración automática de
   // Blobs dentro de la función. Si están cargadas las variables
@@ -53,10 +63,21 @@ exports.handler = async (event) => {
 
   if (event.httpMethod === "GET") {
     let products = await store.get(KEY, { type: "json" });
+    let changed = false;
     if (!products) {
       products = SEED_PRODUCTS;
-      await store.setJSON(KEY, products);
+      changed = true;
     }
+    // El Menú navideño se carga una sola vez; después se edita desde el panel.
+    const seeded = await store.get("menus-seeded-v2");
+    const needFlag = !seeded;
+    if (needFlag) {
+      const have = new Set(products.map((p) => p.id));
+      XMAS_SEED.forEach((p) => { if (!have.has(p.id)) products.push(p); });
+      changed = true;
+    }
+    if (changed) await store.setJSON(KEY, products);
+    if (needFlag) await store.set("menus-seeded-v2", "1");
     return json(200, { products });
   }
 

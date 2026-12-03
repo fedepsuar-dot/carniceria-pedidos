@@ -35,21 +35,6 @@
 
   const PICKUP_HOURS = "Lunes a viernes de 10 a 20hs · Sábados de 10 a 14hs.";
 
-  // Meta Pixel: manda un evento solo si el pixel cargó (si un bloqueador lo frena, no rompe nada).
-  function trackPixel(event, params) {
-    if (typeof window.fbq === "function") window.fbq("track", event, params);
-  }
-
-  // Código de pedido web (ej. "W-K7Q2"). Va en el mensaje de WhatsApp para que el local
-  // pueda buscar "Pedido #W" y contar cuántos pedidos de la web llegaron de verdad.
-  // Sin letras ni números que se confundan (0/O, 1/I/L).
-  function generateOrderCode() {
-    const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-    return "W-" + code;
-  }
-
   function toggleFulfillmentUI() {
     const isDelivery = fulfillmentDelivery.checked;
     pickupInfo.hidden = isDelivery;
@@ -130,12 +115,29 @@
     return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
   }
 
+  // Menús navideños: aparecen primeros en la carta y en el cartel de entrada.
+  const MENUS = [
+    { slug: "menu-navidad", title: "Menú Navidad", tab: "Navidad", tagline: "Casero es mejor", theme: "cream" },
+    { slug: "menu-sous-vide", title: "Menú Sous Vide", tab: "Sous Vide", tagline: "La cocción del sabor", theme: "green" },
+  ];
+  function isMenu(cat) {
+    return MENUS.some((m) => m.slug === slugify(cat));
+  }
+  function menuTagline(cat) {
+    const m = MENUS.find((mm) => mm.slug === slugify(cat));
+    return m ? `<p class="menu-tagline">${m.tagline}</p>` : "";
+  }
+
   function renderCatalog() {
-    const categories = [...new Set(products.map((p) => p.category))];
+    const allCategories = [...new Set(products.map((p) => p.category))];
+    const xmasCats = MENUS.map((m) => allCategories.find((c) => slugify(c) === m.slug)).filter(Boolean);
+    const categories = allCategories.filter((c) => !isMenu(c));
     const offerProducts = products.filter((p) => p.offer);
     const hasOfertas = offerProducts.length > 0 || combos.length > 0;
 
+    // Orden: Menú navideño, Ofertas, y después las categorías de siempre.
     const navItems = [];
+    xmasCats.forEach((cat) => navItems.push({ cat, label: "🎄 " + cat }));
     if (hasOfertas) navItems.push({ cat: "Ofertas", label: "🔥 Ofertas" });
     categories.forEach((cat) => navItems.push({ cat, label: cat }));
 
@@ -146,7 +148,20 @@
       )
       .join("");
 
-    let sectionsHtml = "";
+    const sectionFor = (cat) => {
+      const items = products.filter((p) => p.category === cat);
+      return `
+          <section class="category-section" id="cat-${slugify(cat)}">
+            <h2 class="category-title">${cat}</h2>
+            ${menuTagline(cat)}
+            <div class="product-grid">
+              ${items.map(renderCard).join("")}
+            </div>
+          </section>
+        `;
+    };
+
+    let sectionsHtml = xmasCats.map(sectionFor).join("");
 
     if (hasOfertas) {
       sectionsHtml += `
@@ -160,19 +175,7 @@
       `;
     }
 
-    sectionsHtml += categories
-      .map((cat) => {
-        const items = products.filter((p) => p.category === cat);
-        return `
-          <section class="category-section" id="cat-${slugify(cat)}">
-            <h2 class="category-title">${cat}</h2>
-            <div class="product-grid">
-              ${items.map(renderCard).join("")}
-            </div>
-          </section>
-        `;
-      })
-      .join("");
+    sectionsHtml += categories.map(sectionFor).join("");
 
     catalogEl.innerHTML = sectionsHtml;
 
@@ -212,6 +215,7 @@
         </div>
         <div class="product-body">
           <h3 class="product-name">${p.name}</h3>
+          ${p.description ? `<p class="product-desc">${p.description}</p>` : ""}
           <div class="product-price-row">
             <span class="product-price">${formatPrice(p.price)}</span>
             <span class="product-unit">/ ${p.unit === "kg" ? "kg" : "unidad"}</span>
@@ -273,7 +277,7 @@
     const step = stepFor(p.unit);
     const qtyInput = card.querySelector(".qty-input");
     const addBtn = card.querySelector(".add-btn");
-    let pendingQty = cart[p.id] ? cart[p.id].qty : step;
+    let pendingQty = cart[p.id] ? cart[p.id].qty : (parseFloat(String(qtyInput.value).replace(",", ".")) || step);
 
     function refreshInput() {
       qtyInput.value = formatNumberForInput(pendingQty, p.unit);
@@ -328,13 +332,6 @@
       };
       saveCart();
       renderCart();
-      trackPixel("AddToCart", {
-        content_name: p.name,
-        content_ids: [String(p.id)],
-        content_type: "product",
-        value: Math.round(lineTotal(cart[p.id])),
-        currency: "ARS",
-      });
       addBtn.textContent = "En el pedido";
       addBtn.classList.add("added");
       setTimeout(() => addBtn.classList.remove("added"), 400);
@@ -392,13 +389,6 @@
       };
       saveCart();
       renderCart();
-      trackPixel("AddToCart", {
-        content_name: c.title,
-        content_ids: [String(c.id)],
-        content_type: "product",
-        value: Math.round(lineTotal(cart[c.id])),
-        currency: "ARS",
-      });
       addBtn.textContent = "En el pedido";
       addBtn.classList.add("added");
       setTimeout(() => addBtn.classList.remove("added"), 400);
@@ -572,24 +562,20 @@
         saveCart();
         renderCart();
         document
-          .querySelectorAll(`.product-card[data-id="${id}"] .add-btn, .combo-card[data-id="${id}"] .add-btn`)
-          .forEach((btn2) => (btn2.textContent = "Agregar"));
+          .querySelectorAll(`.product-card[data-id="${id}"] .add-btn, .combo-card[data-id="${id}"] .add-btn, .promo-item[data-id="${id}"] .add-btn`)
+          .forEach((btn2) => (btn2.textContent = btn2.closest(".promo-item") ? "Hacé tu pedido" : "Agregar"));
       });
     });
 
     sendOrderBtn.disabled = false;
   }
 
-  function buildWhatsappMessage(orderCode) {
+  function buildWhatsappMessage() {
     const items = Object.values(cart);
     const name = customerNameInput.value.trim();
     const isDelivery = fulfillmentDelivery.checked;
     const address = customerAddressInput.value.trim();
     let lines = [];
-    if (orderCode) {
-      lines.push(`Pedido #${orderCode}`);
-      lines.push("");
-    }
     lines.push("¡Hola! Quiero hacer este pedido" + (name ? ` a nombre de ${name}` : "") + ":");
     lines.push("");
     items.forEach((item) => {
@@ -673,20 +659,94 @@
       sendOrderBtn.textContent = "Enviar pedido por WhatsApp";
     }
 
-    const orderCode = generateOrderCode();
-    const message = buildWhatsappMessage(orderCode);
-    // InitiateCheckout: la persona abrió WhatsApp con el pedido cargado.
-    // No sabemos si lo envió ni si compró. Purchase queda para ventas confirmadas.
-    trackPixel("InitiateCheckout", {
-      value: Math.round(finalTotal()),
-      currency: "ARS",
-      num_items: Object.keys(cart).length,
-      content_ids: Object.keys(cart).map(String),
-      content_type: "product",
-      order_id: orderCode,
-    });
+    const message = buildWhatsappMessage();
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
+  });
+
+  // ---------- Cartel de promociones (menús navideños) ----------
+  const promoOverlay = document.getElementById("promoOverlay");
+  const promoInner = document.getElementById("promoInner");
+  const promoTabs = document.getElementById("promoTabs");
+  const promoTitle = document.getElementById("promoTitle");
+  const promoTagline = document.getElementById("promoTagline");
+  const promoList = document.getElementById("promoList");
+
+  function menuProducts(menu) {
+    return products.filter((p) => slugify(p.category) === menu.slug);
+  }
+
+  function renderPromoItem(p) {
+    const inCart = cart[p.id] ? cart[p.id].qty : 0;
+    const displayQty = inCart > 0 ? inCart : 1;
+    return `
+      <div class="promo-item" data-id="${p.id}">
+        <h3>${p.name}</h3>
+        ${p.description ? `<p class="promo-desc">${p.description}</p>` : ""}
+        <p class="promo-price">${formatPrice(p.price)} <span>/ ${p.unit === "kg" ? "kg" : "unidad"}</span></p>
+        <div class="qty-row">
+          <div class="stepper">
+            <button type="button" class="qty-minus" aria-label="Restar">−</button>
+            <div class="qty-input-wrap">
+              <input type="text" inputmode="decimal" class="qty-input" value="${formatNumberForInput(displayQty, p.unit)}" aria-label="Cantidad">
+              <span class="qty-unit-label">${p.unit === "kg" ? "kg" : "u."}</span>
+            </div>
+            <button type="button" class="qty-plus" aria-label="Sumar">+</button>
+          </div>
+          <button type="button" class="add-btn">${inCart > 0 ? "En el pedido" : "Hacé tu pedido"}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function showPromoMenu(menu) {
+    promoInner.classList.remove("theme-green", "theme-cream");
+    promoInner.classList.add("theme-" + menu.theme);
+    promoTitle.textContent = menu.title;
+    promoTagline.textContent = menu.tagline;
+    promoTabs.querySelectorAll(".promo-tab").forEach((b) => b.classList.toggle("active", b.dataset.menu === menu.slug));
+    promoList.innerHTML = menuProducts(menu).map(renderPromoItem).join("");
+    promoList.querySelectorAll(".promo-item").forEach((el) => {
+      const product = products.find((p) => p.id === el.dataset.id);
+      if (product) bindCardEvents(product, el);
+    });
+  }
+
+  function closePromo() {
+    promoOverlay.hidden = true;
+  }
+
+  function showPromoPopup() {
+    const available = MENUS.filter((m) => menuProducts(m).length > 0);
+    if (available.length === 0) return;
+    try {
+      if (sessionStorage.getItem("canavesi_promo_seen")) return;
+    } catch (e) {}
+    promoTabs.innerHTML = available
+      .map((m) => `<button type="button" class="promo-tab" data-menu="${m.slug}">${m.tab}</button>`)
+      .join("");
+    promoTabs.hidden = available.length < 2;
+    promoTabs.querySelectorAll(".promo-tab").forEach((b) => {
+      b.addEventListener("click", () => showPromoMenu(available.find((m) => m.slug === b.dataset.menu)));
+    });
+    showPromoMenu(available[0]);
+    promoOverlay.hidden = false;
+    try {
+      sessionStorage.setItem("canavesi_promo_seen", "1");
+    } catch (e) {}
+  }
+
+  document.getElementById("promoCloseBtn").addEventListener("click", closePromo);
+  document.getElementById("promoSkipBtn").addEventListener("click", closePromo);
+  document.getElementById("promoViewCartBtn").addEventListener("click", () => {
+    closePromo();
+    openCart();
+  });
+  promoOverlay.addEventListener("click", (e) => {
+    if (e.target === promoOverlay) closePromo();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !promoOverlay.hidden) closePromo();
   });
 
   async function init() {
@@ -696,6 +756,7 @@
       loadingMsg.remove();
       renderCatalog();
       renderCart();
+      showPromoPopup();
     } catch (e) {
       loadingMsg.textContent = "No pudimos cargar el catálogo. Recargá la página en un momento.";
     }

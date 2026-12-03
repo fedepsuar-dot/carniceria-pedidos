@@ -413,3 +413,5 @@
   color: var(--green);
   font-family: var(--font-mono);
 }
+
+.admin-product-row .f-desc { flex: 1 1 100%; }

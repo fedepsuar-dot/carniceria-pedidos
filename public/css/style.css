@@ -718,10 +718,58 @@ a { color: inherit; }
 }
 
 @media (max-width: 640px) {
-  .brand-text h1 { font-size: 1.45rem; }
+  .brand-text h1 { font-size: 1.6rem; }
   .cart-btn-label { display: none; }
   .cart-btn { padding: 10px 12px; }
   .social-btn { width: 34px; height: 34px; }
   .social-btn svg { width: 17px; height: 17px; }
   .header-actions { gap: 6px; }
 }
+
+/* ===== Menú navideño: cartel de promociones ===== */
+.product-desc { font-size: 0.78rem; opacity: 0.75; margin: 0; line-height: 1.35; }
+.promo-overlay { position: fixed; inset: 0; background: rgba(36, 31, 29, 0.68); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+.promo-overlay[hidden] { display: none !important; }
+.promo-modal {
+  width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto; margin: auto;
+  border-radius: 16px; padding: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  background-color: #F0E6D2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60'%3E%3Crect width='40' height='60' fill='%23F0E6D2'/%3E%3Cpolygon points='20,0 40,30 20,60 0,30' fill='%234C6444'/%3E%3C/svg%3E");
+  background-size: 30px 45px;
+}
+.promo-inner { position: relative; background: var(--green); color: var(--cream); border: 2px solid var(--cream); border-radius: 20px; padding: 26px 18px 18px; text-align: center; }
+.promo-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid rgba(237, 227, 210, 0.6); background: transparent; color: var(--cream); font-size: 1rem; cursor: pointer; line-height: 1; }
+.promo-kicker { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin: 0 0 4px; }
+.promo-title { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; letter-spacing: 0.02em; margin: 0; }
+.promo-tagline { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 1.05rem; margin: 2px 0 14px; opacity: 0.9; }
+.promo-list { display: flex; flex-direction: column; }
+.promo-item { padding: 14px 4px; border-top: 1px dashed rgba(237, 227, 210, 0.35); }
+.promo-item h3 { font-family: var(--font-display); font-size: 1.55rem; letter-spacing: 0.02em; margin: 0 0 4px; }
+.promo-desc { font-size: 0.82rem; line-height: 1.4; opacity: 0.88; margin: 0 0 8px; }
+.promo-price { font-family: var(--font-mono); font-weight: 600; font-size: 1.1rem; color: var(--gold); margin: 0 0 10px; }
+.promo-price span { font-size: 0.75rem; color: var(--cream); opacity: 0.75; }
+.promo-item .qty-row { justify-content: center; gap: 12px; flex-wrap: wrap; }
+.promo-item .stepper { border-color: var(--cream); }
+.promo-actions { display: flex; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 1px dashed rgba(237, 227, 210, 0.35); }
+.promo-cart-btn { flex: 1; background: var(--cream); color: var(--charcoal); border: none; border-radius: 8px; padding: 11px; font-family: var(--font-body); font-weight: 700; cursor: pointer; }
+.promo-skip-btn { flex: 1; background: transparent; color: var(--cream); border: 1.5px solid rgba(237, 227, 210, 0.6); border-radius: 8px; padding: 11px; font-family: var(--font-body); font-weight: 600; cursor: pointer; }
+@media (max-width: 640px) { .promo-title { font-size: 2.2rem; } }
+
+/* ===== Menús navideños: pestañas y tema crema ===== */
+.menu-tagline { font-family: 'Playfair Display', Georgia, serif; font-style: italic; margin: -8px 0 16px; opacity: 0.8; }
+.promo-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
+.promo-tabs[hidden] { display: none !important; }
+.promo-tab { flex: 1; background: transparent; border: 1.5px solid currentColor; color: inherit; border-radius: 999px; padding: 8px 10px; font-family: var(--font-body); font-weight: 600; font-size: 0.82rem; cursor: pointer; opacity: 0.65; }
+.promo-tab.active { opacity: 1; background: var(--cream); color: var(--green); border-color: var(--cream); }
+.promo-inner.theme-cream { background: #F0E6D2; color: var(--maroon); border: 3px solid var(--green); }
+.theme-cream .promo-close { border-color: rgba(122, 36, 38, 0.5); color: var(--maroon); }
+.theme-cream .promo-kicker { color: var(--green); }
+.theme-cream .promo-price, .theme-cream .promo-price span { color: var(--maroon); }
+.theme-cream .promo-item, .theme-cream .promo-actions { border-top-color: rgba(76, 100, 68, 0.45); }
+.theme-cream .promo-item .stepper { border-color: var(--charcoal); }
+.theme-cream .add-btn { background: var(--maroon); color: var(--paper); }
+.theme-cream .add-btn:hover { background: var(--maroon-dark); }
+.theme-cream .add-btn.added { background: var(--green); }
+.theme-cream .promo-cart-btn { background: var(--maroon); color: var(--paper); }
+.theme-cream .promo-skip-btn { color: var(--maroon); border-color: rgba(122, 36, 38, 0.5); }
+.theme-cream .promo-tab.active { background: var(--maroon); color: var(--paper); border-color: var(--maroon); }
